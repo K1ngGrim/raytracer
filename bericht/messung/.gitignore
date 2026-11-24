@@ -1,3 +1,6 @@
 /build/
 /raytracer.bin
 *.bmp
+
+# Rohdaten der Heatmaps, die Abbildungen daraus stehen in bericht/bilder/
+heat_*.bin

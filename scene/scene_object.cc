@@ -15,6 +15,11 @@ bool SphereObject::ray_starts_inside(const Ray3df &ray) const {
     return this->sphere.inside(ray.origin);
 }
 
+BoundingBox SphereObject::bounds() const {
+    Vector3df radius = {this->sphere.get_radius(), this->sphere.get_radius(), this->sphere.get_radius()};
+    return BoundingBox(this->sphere.get_center() - radius, this->sphere.get_center() + radius);
+}
+
 TriangleObject::TriangleObject(Triangle3df triangle, Material material) : SceneObject(material), triangle(triangle) {}
 
 Vector3df TriangleObject::shading_normal(const Ray3df &ray, const Intersection_Context<float, 3> &context) const {
@@ -38,6 +43,14 @@ Vector3df TriangleObject::shading_normal(const Ray3df &ray, const Intersection_C
 bool TriangleObject::ray_starts_inside(const Ray3df &ray) const {
     Vector3df outward = (this->triangle.get_b() - this->triangle.get_a()).cross_product(this->triangle.get_c() - this->triangle.get_a());
     return outward * ray.direction > 0.f;
+}
+
+BoundingBox TriangleObject::bounds() const {
+    BoundingBox box;
+    box.extend(this->triangle.get_a());
+    box.extend(this->triangle.get_b());
+    box.extend(this->triangle.get_c());
+    return box;
 }
 
 bool MoellerTrumboreTriangle::intersects(const Ray3df &ray, Intersection_Context<float, 3> &context) const {

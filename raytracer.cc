@@ -50,14 +50,21 @@ static double milliseconds_since(std::chrono::steady_clock::time_point start) {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
 }
 
-// Kommandozeile: raytracer [scene.obj] [-w breite] [-h hoehe] [-s sehstrahlen_pro_pixel] [-d tiefe] [--badouel] [-o ausgabe.bmp]
+// Kommandozeile: raytracer [scene.obj] [-w breite] [-h hoehe] [-s sehstrahlen_pro_pixel] [-d tiefe] [--badouel]
+//                          [--accel brute|middle|median|sah] [--leaf n] [-o ausgabe.bmp]
 //   ohne scene.obj wird die Szene aus Kugeln gerendert
 //   --badouel: Dreiecke mit Badouel statt Moeller-Trumbore schneiden
+//   --accel: Suche nach dem Schnittpunkt. brute testet alle Objekte, die anderen bauen einen k-d-Baum, dessen Trennebene
+//            in der Mitte der laengsten Achse (middle), am Median (median) oder nach der Surface Area Heuristic (sah) liegt
+//   --leaf: Zahl der Objekte, bis zu der ein Knoten des k-d-Baums nicht mehr geteilt wird
 int main(int argc, char** argv) {
     std::string scene_file;
     std::string output = "raytracer.bmp";
     int width = 1280, height = 720, samples = 1, depth = 5;
     TriangleMethod method = TriangleMethod::MoellerTrumbore;
+    bool use_tree = true;
+    KDTree::Strategy strategy = KDTree::Strategy::Median;
+    int leaf_size = 16;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "-w") == 0 && i + 1 < argc)         width = atoi(argv[++i]);
@@ -66,13 +73,22 @@ int main(int argc, char** argv) {
         else if (strcmp(argv[i], "-d") == 0 && i + 1 < argc)    depth = atoi(argv[++i]);
         else if (strcmp(argv[i], "-o") == 0 && i + 1 < argc)    output = argv[++i];
         else if (strcmp(argv[i], "--badouel") == 0)             method = TriangleMethod::Badouel;
+        else if (strcmp(argv[i], "--leaf") == 0 && i + 1 < argc) leaf_size = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--accel") == 0 && i + 1 < argc) {
+            std::string kind = argv[++i];
+            use_tree = kind != "brute";
+            if (kind == "middle")       strategy = KDTree::Strategy::Middle;
+            else if (kind == "median")  strategy = KDTree::Strategy::Median;
+            else if (kind == "sah")     strategy = KDTree::Strategy::SAH;
+            else if (kind != "brute")   { printf("Unknown acceleration structure %s\n", kind.c_str()); return 1; }
+        }
         else if (argv[i][0] != '-' && scene_file.empty())       scene_file = argv[i];
         else {
-            printf("Usage: raytracer [scene.obj] [-w width] [-h height] [-s samples] [-d depth] [--badouel] [-o output.bmp]\n");
+            printf("Usage: raytracer [scene.obj] [-w width] [-h height] [-s samples] [-d depth] [--badouel] [--accel brute|middle|median|sah] [--leaf n] [-o output.bmp]\n");
             return 1;
         }
     }
-    if (width < 1 || height < 1 || samples < 1 || depth < 1 || !bmp_fits(width, height)) {
+    if (width < 1 || height < 1 || samples < 1 || depth < 1 || leaf_size < 1 || !bmp_fits(width, height)) {
         printf("Invalid image size or number of samples\n");
         return 1;
     }
@@ -90,6 +106,15 @@ int main(int argc, char** argv) {
         place_camera_and_light(scene, camera, bounds_min, bounds_max);
     }
 
+    if (use_tree) {
+        auto build_start = std::chrono::steady_clock::now();
+        scene.build_kd_tree(strategy, size_t(leaf_size));
+        printf("TIME: build %.1f ms\n", milliseconds_since(build_start));
+        const KDTree::Info &info = scene.kd_tree()->info();
+        printf("TREE: objects %zu, nodes %zu, leaves %zu, depth %zu, spanning %zu, largest leaf %zu\n",
+               info.objects, info.nodes, info.leaves, info.depth, info.spanning, info.largest_leaf);
+    }
+
     Renderer renderer(scene, camera);
     renderer.samples_per_pixel = samples;
     renderer.max_depth = depth;
@@ -100,9 +125,10 @@ int main(int argc, char** argv) {
 
     // Primaerstrahlen gehen alle in die Suche nach dem naechsten Treffer, der Rest davon sind Folgestrahlen
     uint64_t primary = uint64_t(width) * uint64_t(height) * uint64_t(samples);
-    printf("STATS: primary %llu, secondary %llu, shadow %llu, tests %llu\n",
+    printf("STATS: primary %llu, secondary %llu, shadow %llu, tests %llu, hits %llu, boxes %llu\n",
            (unsigned long long) primary, (unsigned long long) (scene.nearest_queries - primary),
-           (unsigned long long) scene.any_queries, (unsigned long long) scene.intersection_tests);
+           (unsigned long long) scene.any_queries, (unsigned long long) scene.intersection_tests,
+           (unsigned long long) scene.intersections_found, (unsigned long long) scene.box_tests);
 
     if (!save_bmp(output.c_str(), width, height, pixels)) {
         printf("Error writing %s\n", output.c_str());

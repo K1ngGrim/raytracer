@@ -1,6 +1,7 @@
 #ifndef SCENE_OBJECT_H
 #define SCENE_OBJECT_H
 
+#include "../geometry/bounding_box.h"
 #include "../geometry/geometry.h"
 #include "material.h"
 #include <memory>
@@ -23,6 +24,9 @@ public:
 
     // true, wenn der Strahl im Inneren des Objekts verlaeuft (bestimmt die Richtung der Brechung)
     virtual bool ray_starts_inside(const Ray3df &ray) const = 0;
+
+    // kleinster achsenparalleler Quader, der das Objekt enthaelt (fuer die Raumunterteilung der Szene)
+    virtual BoundingBox bounds() const = 0;
 };
 
 class SphereObject : public SceneObject {
@@ -32,6 +36,7 @@ public:
     bool intersects(const Ray3df &ray, Intersection_Context<float, 3> &context) const override;
     Vector3df shading_normal(const Ray3df &ray, const Intersection_Context<float, 3> &context) const override;
     bool ray_starts_inside(const Ray3df &ray) const override;
+    BoundingBox bounds() const override;
 
 private:
     Sphere3df sphere;
@@ -49,6 +54,7 @@ public:
     Vector3df shading_normal(const Ray3df &ray, const Intersection_Context<float, 3> &context) const override;
     // die Dreiecke eines geschlossenen Koerpers sind so orientiert, dass (b - a) x (c - a) nach aussen zeigt
     bool ray_starts_inside(const Ray3df &ray) const override;
+    BoundingBox bounds() const override;
 
 protected:
     Triangle3df triangle;

@@ -186,4 +186,124 @@ TEST(MATERIAL, ReflectsAndTransmitsFollowKsAndD) {
   EXPECT_FALSE( Material::matte({1.f, 1.f, 1.f}).reflects() );
 }
 
+
+// ---------------------------------------------------------------- k-d-Baum in der Szene
+
+// zwei Szenen mit denselben zufaelligen Dreiecken, die zweite mit k-d-Baum
+void fill_with_random_triangles(Scene &scene, int count, unsigned seed) {
+  srand(seed);
+  for (int i = 0; i < count; ++i) {
+    Vector3df a = {random_in(-20.f, 20.f), random_in(-20.f, 20.f), random_in(-20.f, 20.f)};
+    Vector3df b = a + Vector3df{random_in(-1.5f, 1.5f), random_in(-1.5f, 1.5f), random_in(-1.5f, 1.5f)};
+    Vector3df c = a + Vector3df{random_in(-1.5f, 1.5f), random_in(-1.5f, 1.5f), random_in(-1.5f, 1.5f)};
+    scene.add(triangle(Triangle3df(a, b, c)));
+  }
+}
+
+size_t index_of(const Scene &scene, const SceneObject *object) {
+  for (size_t i = 0; i < scene.objects.size(); ++i) {
+    if (scene.objects[i].get() == object)
+      return i;
+  }
+  return scene.objects.size();
+}
+
+TEST(SCENE_KD_TREE, NearestHitMatchesBruteForceForEveryStrategy) {
+  for (KDTree::Strategy strategy : {KDTree::Strategy::Middle, KDTree::Strategy::Median, KDTree::Strategy::SAH}) {
+    Scene brute, accelerated;
+    fill_with_random_triangles(brute, 500, 7);
+    fill_with_random_triangles(accelerated, 500, 7);
+    accelerated.build_kd_tree(strategy, 8);
+    ASSERT_NE(nullptr, accelerated.kd_tree());
+
+    for (int i = 0; i < 500; ++i) {
+      Vector3df origin = {random_in(-30.f, 30.f), random_in(-30.f, 30.f), random_in(-30.f, 30.f)};
+      Vector3df target = {random_in(-20.f, 20.f), random_in(-20.f, 20.f), random_in(-20.f, 20.f)};
+      Ray3df ray = {origin, target - origin};
+
+      Intersection_Context<float, 3> expected{}, found{};
+      const SceneObject *a = brute.nearest_hit(ray, expected);
+      const SceneObject *b = accelerated.nearest_hit(ray, found);
+      ASSERT_EQ(a == nullptr, b == nullptr);
+      if (a != nullptr) {
+        EXPECT_EQ(index_of(brute, a), index_of(accelerated, b));
+        EXPECT_NEAR(expected.t, found.t, 0.0001);
+        EXPECT_NEAR(expected.normal[0], found.normal[0], 0.0001);
+        EXPECT_NEAR(expected.normal[1], found.normal[1], 0.0001);
+        EXPECT_NEAR(expected.normal[2], found.normal[2], 0.0001);
+        EXPECT_NEAR(expected.u, found.u, 0.0001);
+      }
+      EXPECT_EQ(brute.any_hit(ray, 1.f), accelerated.any_hit(ray, 1.f));
+    }
+  }
+}
+
+TEST(SCENE_KD_TREE, TreeNeedsFewerTestsAndCountsBoxes) {
+  Scene brute, accelerated;
+  fill_with_random_triangles(brute, 2000, 3);
+  fill_with_random_triangles(accelerated, 2000, 3);
+  accelerated.build_kd_tree(KDTree::Strategy::Median, 16);
+
+  for (int i = 0; i < 100; ++i) {
+    Ray3df ray = {{random_in(-30.f, 30.f), random_in(-30.f, 30.f), -40.f}, {random_in(-0.3f, 0.3f), random_in(-0.3f, 0.3f), 1.f}};
+    Intersection_Context<float, 3> context{};
+    brute.nearest_hit(ray, context);
+    accelerated.nearest_hit(ray, context);
+  }
+
+  EXPECT_EQ(100u * 2000u, brute.intersection_tests);
+  EXPECT_EQ(0u, brute.box_tests);
+  EXPECT_LT(accelerated.intersection_tests, brute.intersection_tests / 5);
+  EXPECT_GT(accelerated.box_tests, 100u);
+  EXPECT_EQ(100u, accelerated.nearest_queries);
+  EXPECT_LE(accelerated.intersections_found, accelerated.intersection_tests);
+}
+
+TEST(SCENE_KD_TREE, FoundIntersectionsAreCountedWithoutTree) {
+  Scene scene;
+  scene.add(triangle(triangle_at(0.f)));
+  scene.add(triangle(triangle_at(-3.f)));
+
+  Intersection_Context<float, 3> context{};
+  scene.nearest_hit(Ray3df{{0.f, 0.f, 5.f}, {0.f, 0.f, -1.f}}, context);   // beide Dreiecke liegen im Strahl, nur eines ist das naechste
+  EXPECT_EQ(2u, scene.intersection_tests);
+  EXPECT_EQ(2u, scene.intersections_found);
+}
+
+TEST(SCENE_KD_TREE, AnyHitUsesTheTreeAndStopsAtTheLight) {
+  Scene scene;
+  scene.add(triangle(triangle_at(0.f)));
+  for (int i = 0; i < 40; ++i)   // Dreiecke abseits des Strahls, damit der Baum Teilbaeume hat
+    scene.add(triangle(Triangle3df({10.f + float(i), 10.f, 0.f}, {11.f + float(i), 10.f, 0.f}, {10.f + float(i), 11.f, 0.f})));
+  scene.build_kd_tree(KDTree::Strategy::Median, 4);
+
+  EXPECT_TRUE( scene.any_hit(Ray3df{{0.f, 0.f, 1.f}, {0.f, 0.f, -2.f}}, 1.f) );    // Dreieck bei t = 0.5
+  EXPECT_FALSE( scene.any_hit(Ray3df{{0.f, 0.f, 1.f}, {0.f, 0.f, -0.5f}}, 1.f) );  // Dreieck bei t = 2, hinter dem Licht
+  EXPECT_LT(scene.intersection_tests, 2u * 41u);   // der Baum testet nicht alle Objekte
+}
+
+TEST(SCENE_KD_TREE, AddingAnObjectDiscardsTheTree) {
+  Scene scene;
+  scene.add(triangle(triangle_at(0.f)));
+  scene.build_kd_tree(KDTree::Strategy::Median, 16);
+  ASSERT_NE(nullptr, scene.kd_tree());
+
+  scene.add(triangle(triangle_at(-2.f)));   // der Baum kennt das neue Dreieck nicht
+  EXPECT_EQ(nullptr, scene.kd_tree());
+
+  Intersection_Context<float, 3> context{};
+  ASSERT_NE(nullptr, scene.nearest_hit(Ray3df{{0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}}, context));
+  EXPECT_NEAR(1.0f, context.t, 0.0001);
+  scene.nearest_hit(Ray3df{{0.f, 0.f, -1.f}, {0.f, 0.f, -1.f}}, context);   // das neue Dreieck wird gefunden
+  EXPECT_NEAR(1.0f, context.t, 0.0001);
+}
+
+TEST(SCENE_KD_TREE, EmptySceneWithTreeFindsNothing) {
+  Scene scene;
+  scene.build_kd_tree(KDTree::Strategy::SAH, 16);
+  Intersection_Context<float, 3> context{};
+  EXPECT_EQ(nullptr, scene.nearest_hit(Ray3df{{0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}}, context));
+  EXPECT_FALSE( scene.any_hit(Ray3df{{0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}}, 1.f) );
+}
+
 }
