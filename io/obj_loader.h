@@ -17,7 +17,8 @@
  * Ohne Vertexnormalen wird die Normale des Dreiecks verwendet.
  *
  * Materialien kommen aus der mit mtllib angegebenen .mtl-Datei und werden mit usemtl ausgewaehlt.
- * Gelesen werden Ka, Kd, Ks, Ns, Ni und d (oder Tr). Ohne Angabe gilt default_material.
+ * Gelesen werden Ka, Kd, Ks, Ns, Ni sowie d (Deckkraft) oder Tr (durchsichtiger Anteil, 1 - d). Ein Kommentar
+ * beginnt mit #. Ohne Angabe gilt default_material.
  *
  * @param path             Pfad der .obj-Datei
  * @param scene            Szene, in die die Dreiecke eingefuegt werden

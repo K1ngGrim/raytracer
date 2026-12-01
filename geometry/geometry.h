@@ -28,7 +28,7 @@ struct Intersection_Context {
 
 
 // calculates the refracted rays direction (transmission) for the rays direction und a surface normal
-// refraction_index is the quotient of the outside and inside material density 
+// refraction_index is the quotient n_incident / n_transmitted of the refractive indices (1/n entering, n leaving)
 // returns true if transmission occurs
 // return false if total internal reflection occurs (no transmission  in this case).
 // normal and direction have to be normalized
@@ -93,7 +93,7 @@ public:
   bool intersects(const Ray<FLOAT, N> &ray, Intersection_Context<FLOAT, N> & context) const;
 
   // returns a value t such that ray.origin + t * ray.direction is the intersection point
-  // t is zero if no intersection occured
+  // t is zero or negative if no intersection occured
   FLOAT intersects(const Ray<FLOAT, N> &ray) const;
 
   // returns true iff this Sphere intersects with the given sphere

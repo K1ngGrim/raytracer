@@ -2,6 +2,7 @@
 /build/
 /out/
 /cmake-build-*/
+.cmake/
 
 # CMake-Artefakte bei In-Source-Builds
 CMakeCache.txt
@@ -17,8 +18,8 @@ Makefile
 
 # Kompilierte Programme bei In-Source-Builds
 /raytracer
-/math_test
-/geometry_test
+/baumstatistik
+/*_test
 
 # Objekt- und Bibliotheksdateien, Debug-Symbole
 *.o
@@ -42,3 +43,6 @@ Makefile
 .AppleDouble
 .LSOverride
 ._*
+
+# Typst output of "typst compile main.typ" without an explicit name, the report is bericht/bericht.pdf
+/bericht/main.pdf

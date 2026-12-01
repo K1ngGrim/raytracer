@@ -168,10 +168,9 @@
     },
   )
 
-  show heading: it => [
-    #if it.level == 1 [
-      #colbreak(weak: true)
-    ]#pad(bottom: 0.5em)[#it]]
+  // Der Seitenumbruch vor einem Kapitel steht in main.typ vor dem #include. Stuende er hier in der Show-Regel,
+  // laege die Position der Ueberschrift noch auf der Seite davor und deren Kopfzeile zeigte schon das neue Kapitel.
+  show heading: it => pad(bottom: 0.5em)[#it]
   // Ein Verweis auf eine Überschrift der obersten Ebene ist ein Kapitel, kein
   // Abschnitt. Ohne diese Zuordnung setzt Typst durchgehend "Abschnitt".
   show heading.where(level: 1): set heading(supplement: [Kapitel])

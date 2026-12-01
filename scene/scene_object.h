@@ -77,7 +77,8 @@ public:
 private:
     Vector3df normal = {0.f, 0.f, 0.f};   // (b - a) x (c - a)
     float plane_d = 0.f;                  // Ebene: normal * p + plane_d = 0
-    int axis_u = 0, axis_v = 1;           // Achsen der Projektion, die Achse mit der groessten Normalenkomponente faellt weg
+    int axis_u = 0, axis_v = 1;           // Achsen der Projektion, die Achse mit der groessten Normalenkomponente faellt weg.
+                                          // axis_u ist die, auf der b - a die groessere Komponente hat.
 };
 
 enum class TriangleMethod { MoellerTrumbore, Badouel };

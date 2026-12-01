@@ -426,8 +426,28 @@ TEST(FRESNEL, Refract_1) {
   EXPECT_NEAR( 0.0f, transmission[2], 0.00001);
 }
 
+// Eintritt in Glas (n = 1.5) unter 45 Grad: sin des Brechungswinkels = sin(45) / 1.5
+TEST(FRESNEL, RefractEnteringBendsTowardsNormal) {
+  Vector3df normal = {0.0f, 1.0f, 0.0f};
+  Vector3df direction = {0.70710678f, -0.70710678f, 0.0f};
+  Vector3df transmission{};
+  ASSERT_TRUE( (refract<float, 3>(1.0f / 1.5f, normal, direction, transmission)) );
+  EXPECT_NEAR(0.70710678f / 1.5f, transmission[0], 0.0001);
+  EXPECT_LT(transmission[1], 0.0f);
+  EXPECT_NEAR(1.0f, transmission.length(), 0.0001);
+}
 
-
+// Austritt aus Glas unter 45 Grad liegt ueber dem Grenzwinkel von 41.8 Grad: Totalreflexion
+TEST(FRESNEL, RefractLeavingAboveCriticalAngleIsTotalReflection) {
+  Vector3df normal = {0.0f, 1.0f, 0.0f};
+  Vector3df direction = {0.70710678f, -0.70710678f, 0.0f};
+  Vector3df transmission{};
+  EXPECT_FALSE( (refract<float, 3>(1.5f, normal, direction, transmission)) );
+  // unter 30 Grad tritt der Strahl dagegen aus, sin des Brechungswinkels = 1.5 * sin(30) = 0.75
+  Vector3df steep = {0.5f, -0.8660254f, 0.0f};
+  ASSERT_TRUE( (refract<float, 3>(1.5f, normal, steep, transmission)) );
+  EXPECT_NEAR(0.75f, transmission[0], 0.0001);
+}
 
 TEST(TRIANGLE, MoellerTrumbore_1) {
   Triangle3df triangle = { {0.0, 0.0, 0.0}, {0.0, 3.0, 0.0},{3.0, 0.0, 0.0}  };

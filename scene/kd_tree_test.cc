@@ -76,8 +76,13 @@ void expect_same_as_brute_force(const ObjectSet &set, const KDTree &tree, const 
   if (expected != nullptr)   // bei gleichem Abstand (Dreiecke in einer Ebene) darf ein anderes Objekt gewinnen
     EXPECT_NEAR(expected_t, context.t, 1e-5f * (1.f + expected_t)) << what;
 
-  // Schattentest: bei max_t kurz vor, genau bei und weit hinter dem naechsten Treffer
-  for (float max_t : {0.5f, 10.f, 1000.f}) {
+  // Schattentest: bei max_t kurz vor und kurz hinter dem naechsten Treffer sowie bei festen Grenzen
+  std::vector<float> limits = {0.5f, 10.f, 1000.f};
+  if (expected != nullptr) {
+    limits.push_back(expected_t * (1.f - 1e-4f));
+    limits.push_back(expected_t * (1.f + 1e-4f));
+  }
+  for (float max_t : limits) {
     bool any = tree.any(ray, max_t, counters);
     EXPECT_EQ(expected != nullptr && expected_t < max_t, any) << what << ", max_t " << max_t;
   }
@@ -267,6 +272,24 @@ TEST(KD_TREE, RaysParallelToTheAxesFindTheSameAsBruteForce) {
       direction[size_t(i % 3)] = (i % 2 == 0) ? 1.f : -1.f;
       Ray3df ray = {random_point(-12.f, 12.f), direction};
       expect_same_as_brute_force(set, tree, ray, name_of(strategy));
+    }
+  }
+}
+
+// Ein Strahl in der Ebene der gemeinsamen Kante zweier Dreiecke, auch mit der Richtungskomponente -0.
+// Die Boxen beider Dreiecke beruehren diese Ebene nur, der Strahl muss trotzdem eines davon treffen.
+TEST(KD_TREE, RayAlongSharedEdgeWithNegativeZeroDirection) {
+  for (KDTree::Strategy strategy : STRATEGIES) {
+    ObjectSet set;
+    set.add_triangle(Triangle3df({-1.f, 0.f, 0.f}, {0.f, 0.f, 0.f}, {0.f, 1.f, 0.f}));
+    set.add_triangle(Triangle3df({0.f, 0.f, 0.f}, {1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}));
+    KDTree tree(set.pointers, strategy, 1);
+
+    for (float zero : {0.f, -0.f}) {
+      Ray3df ray = {{0.f, 0.3f, 5.f}, {zero, 0.f, -1.f}};
+      expect_same_as_brute_force(set, tree, ray, name_of(strategy));
+      KDTree::Counters counters;
+      EXPECT_TRUE( tree.any(ray, 10.f, counters) ) << name_of(strategy) << ", Richtung " << zero;
     }
   }
 }

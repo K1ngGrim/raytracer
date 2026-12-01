@@ -4,7 +4,7 @@ Whitted-Raytracer in C++20 für die Rechnerübung zur Vorlesung Optimierung (HKA
 
 ## Bauen
 
-Voraussetzungen sind CMake ab 3.10, ein C++20-Compiler und GoogleTest für die Tests.
+Voraussetzungen sind CMake ab 3.10 und ein C++20-Compiler. Die Unit-Tests werden nur gebaut, wenn GoogleTest installiert ist.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -68,7 +68,7 @@ DEBUG: camera (0.000, 8.470, -12.021), look at (0.000, 1.529, 0.000), light (1.3
 TIME: build 6.6 ms
 TREE: objects 18032, nodes 1139, leaves 554, depth 11, spanning 12074, largest leaf 30
 TIME: render 391.3 ms
-STATS: primary 76800, secondary 20988, shadow 37246, tests 32522093, hits 73866, boxes 3267066
+STATS: primary 76800, secondary 20988, shadow 37246, tests 32522155, hits 73867, boxes 3267066
 DEBUG: Image saved as teapot.bmp
 ```
 
@@ -84,7 +84,8 @@ Gelesen werden `v`, `vn`, `f`, `mtllib` und `usemtl`. Flächen dürfen in den Fo
 | `Kd` | diffuse Farbe nach Lambert |
 | `Ks` | Stärke des Glanzlichts nach Phong und Gewicht des gespiegelten Strahls |
 | `Ns` | Exponent des Glanzlichts |
-| `d` oder `Tr` | Deckkraft der Oberfläche: `Ka`, `Kd` und Glanzlicht zählen mit `d`, der gebrochene Strahl mit `1 - d` |
+| `d` | Deckkraft der Oberfläche: `Ka`, `Kd` und Glanzlicht zählen mit `d`, der gebrochene Strahl mit `1 - d`. `d -halo` wird wie `d` gelesen. |
+| `Tr` | durchsichtiger Anteil, also `1 - d`. Stehen `d` und `Tr` beide da, gilt die letzte Zeile. |
 | `Ni` | Brechungsindex (Voreinstellung 1,5) |
 
 `illum` wird nicht ausgewertet. Ob ein Material spiegelt, ergibt sich allein aus `Ks`.
@@ -94,18 +95,20 @@ Gelesen werden `v`, `vn`, `f`, `mtllib` und `usemtl`. Flächen dürfen in den Fo
 Jede Testdatei ist ein eigenes Programm mit GoogleTest: `math_test`, `median_of_medians_test`, `geometry_test`, `bounding_box_test`, `scene_test`, `kd_tree_test`, `render_test`, `obj_loader_test` und `bmp_test`. Alle zusammen:
 
 ```bash
-for t in math_test median_of_medians_test geometry_test bounding_box_test scene_test kd_tree_test render_test obj_loader_test bmp_test; do ./build/$t || break; done
+cd build && ctest
 ```
+
+Einzelne Programme lassen sich direkt starten, etwa `./build/kd_tree_test`.
 
 ## Messungen und Bericht
 
-Das Skript `bericht/messung/messen.sh` baut den Raytracer im Release-Modus und misst alle Konfigurationen des Berichts je dreimal auf der Testszene. Die Ergebnisse landen in `bericht/messung/messungen.csv`, die Bilder in `bericht/bilder/`. Ein Durchlauf dauert rund 45 Minuten.
+Das Skript `bericht/messung/messen.sh` baut den Raytracer im Release-Modus und misst alle Konfigurationen des Berichts auf der Testszene. Das erste Argument ist die Zahl der Läufe je Konfiguration (Voreinstellung 3), das zweite der Teil: `aufgabe1`, `aufgabe2` oder `alles` (Voreinstellung). Ein Teil ersetzt nur seine eigenen Zeilen in `bericht/messung/messungen.csv`. Die BMP-Bilder landen in `bericht/messung/`, die PNG-Bilder für den Bericht in `bericht/bilder/`. Für Aufgabe 2 schreibt das Hilfsprogramm `baumstatistik` die Kennzahlen des Baums in weitere CSV-Dateien. Aufgabe 1 dauert rund 45 Minuten, Aufgabe 2 rund 30. Gebraucht werden außerdem Python 3 mit Pillow und `sips` (macOS). Der Mac darf während der Messung nicht einschlafen, etwa mit `caffeinate -ims`.
 
 ```bash
-sh bericht/messung/messen.sh
+caffeinate -ims sh bericht/messung/messen.sh 3 alles
 ```
 
-Der Bericht ist mit Typst gesetzt und berechnet seine Tabellen beim Setzen aus der CSV-Datei.
+Der Bericht ist mit Typst gesetzt und berechnet seine Tabellen beim Setzen aus den CSV-Dateien in `bericht/messung/`. Die Klassendiagramme stehen als PlantUML in `bericht/uml/` und werden mit `plantuml -tsvg bericht/uml/*.puml` erzeugt.
 
 ```bash
 typst compile bericht/main.typ bericht/bericht.pdf

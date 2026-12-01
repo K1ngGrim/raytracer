@@ -126,4 +126,39 @@ TEST(OBJ_LOADER, FailsForMissingFileOrEmptyScene) {
   std::remove("test_empty.obj");
 }
 
+
+// Kommentare duerfen auch hinter einer Flaeche stehen
+TEST(OBJ_LOADER, CommentAfterFaceKeepsTheFace) {
+  write_file("test_comment.obj", "v 0 0 0\nv 1 0 0\nv 0 1 0 # dritter Punkt\nf 1 2 3 # Dreieck\n");
+  Scene scene;
+  Vector3df bounds_min = {0.f, 0.f, 0.f}, bounds_max = {0.f, 0.f, 0.f};
+
+  ASSERT_TRUE( load_obj_mt("test_comment.obj", scene, bounds_min, bounds_max) );
+  EXPECT_EQ(1u, scene.objects.size());
+  std::remove("test_comment.obj");
+}
+
+// Ein einzelner Farbwert gilt fuer alle Kanaele, "d -halo" wird wie "d" gelesen, mtllib darf mehrere Dateien nennen
+TEST(OBJ_LOADER, MtlSpecialForms) {
+  write_file("test_a.mtl", "newmtl grey\nKd 0.5\nd -halo 0.25\n");
+  write_file("test_b.mtl", "newmtl red\nKd 1 0 0\nTr 0.4\n");
+  write_file("test_forms.obj", "mtllib test_a.mtl test_b.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\n"
+                               "usemtl grey\nf 1 2 3\nusemtl red\nf 1 2 3\n");
+  Scene scene;
+  Vector3df bounds_min = {0.f, 0.f, 0.f}, bounds_max = {0.f, 0.f, 0.f};
+
+  ASSERT_TRUE( load_obj_mt("test_forms.obj", scene, bounds_min, bounds_max) );
+  ASSERT_EQ(2u, scene.objects.size());
+  const Material &grey = scene.objects[0]->material;
+  EXPECT_NEAR(0.5f, grey.diffuse[1], 0.00001);
+  EXPECT_NEAR(0.5f, grey.diffuse[2], 0.00001);
+  EXPECT_NEAR(0.75f, grey.transparency, 0.00001);
+  const Material &red = scene.objects[1]->material;
+  EXPECT_NEAR(0.0f, red.diffuse[1], 0.00001);
+  EXPECT_NEAR(0.4f, red.transparency, 0.00001);
+  std::remove("test_forms.obj");
+  std::remove("test_a.mtl");
+  std::remove("test_b.mtl");
+}
+
 }

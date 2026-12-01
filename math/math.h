@@ -99,7 +99,7 @@ typedef Vector<float, 3u> Vector3df;
 typedef Vector<float, 4u> Vector4df;
 
 inline float random_float() {
-    // Returns a random real in [0,1).
+    // Returns a random real in [0,1]. The quotient is below 1 in double, but rounding to float can give exactly 1.
     return rand() / (RAND_MAX + 1.0);
 }
 

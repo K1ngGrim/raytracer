@@ -29,8 +29,10 @@
 )
 
 #include "kapitel/01_einleitung.typ"
+#pagebreak(weak: true)
 #include "kapitel/02_aufgabe1.typ"
-// #include "kapitel/03_aufgabe2.typ"
+#pagebreak(weak: true)
+#include "kapitel/03_aufgabe2.typ"
 // #include "kapitel/04_aufgabe3.typ"
 // #include "kapitel/05_fazit.typ"
 

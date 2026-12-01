@@ -1,0 +1,61 @@
+@startuml baum
+' Klassendiagramm des k-d-Baums fuer den Bericht. Erzeugen mit:  plantuml -tsvg baum.puml
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 18
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 40
+hide empty members
+hide circle
+
+package scene {
+  class Scene {
+    build_kd_tree(strategy, max_leaf_size)
+    nearest_hit(ray, context) : SceneObject*
+    any_hit(ray, max_t) : bool
+  }
+  class KDTree {
+    strategy : Strategy
+    max_leaf_size : size_t
+    nearest(ray, result, counters) : SceneObject*
+    any(ray, max_t, counters) : bool
+  }
+  class "KDTree::Node" as Node {
+    box : BoundingBox
+    list_box : BoundingBox
+    axis : int
+    split : float
+    left, right : KDTree::Node
+    objects : SceneObject*[]
+  }
+  abstract class SceneObject {
+    {abstract} bounds() : BoundingBox
+  }
+}
+
+package geometry {
+  class BoundingBox {
+    min, max : Vector3df
+    extend(point)
+    merge(box)
+    surface_area() : float
+    intersects(origin, inverse, max_t, t_enter) : bool
+  }
+}
+
+package math {
+  class median_of_medians <<Funktionen>> {
+    nth_element_median_of_medians(first, nth, last)
+  }
+}
+
+Scene *-down- "0..1" KDTree
+KDTree *-down- "root" Node
+Node o-right- "*" SceneObject
+Node *-down- BoundingBox
+KDTree .right.> median_of_medians
+SceneObject ..> BoundingBox
+@enduml

@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <random>
 #include <string>
 #include <vector>
@@ -52,6 +53,16 @@ void fill(Scene &scene, const std::vector<const TriangleObject *> &subset) {
 
 }
 
+// oeffnet eine Ausgabedatei und bricht mit einer Meldung ab, wenn das nicht geht (etwa ohne Ausgabeverzeichnis)
+static FILE *open_output(const std::string &path, const char *mode) {
+    FILE *file = std::fopen(path.c_str(), mode);
+    if(file == nullptr) {
+        std::fprintf(stderr, "Error: cannot write %s\n", path.c_str());
+        std::exit(1);
+    }
+    return file;
+}
+
 int main(int argc, char **argv) {
     if(argc < 3) {
         printf("Usage: baumstatistik szene.obj ausgabeverzeichnis\n");
@@ -70,13 +81,11 @@ int main(int argc, char **argv) {
         scene_box.merge(object->bounds());
     }
 
-    // ---- Kennzahlen, Verteilung auf die Ebenen und Boxen der obersten Ebenen
-    FILE *baum = fopen((out + "/baum.csv").c_str(), "w");
-    FILE *ebenen = fopen((out + "/ebenen.csv").c_str(), "w");
-    FILE *boxen = fopen((out + "/boxen.csv").c_str(), "w");
+    // ---- Kennzahlen und Verteilung auf die Ebenen
+    FILE *baum = open_output((out + "/baum.csv"), "w");
+    FILE *ebenen = open_output((out + "/ebenen.csv"), "w");
     fprintf(baum, "strategie,blatt,objekte,knoten,blaetter,tiefe,haengend,groesstes_blatt,bauen_ms\n");
     fprintf(ebenen, "strategie,ebene,knoten,objekte\n");
-    fprintf(boxen, "strategie,ebene,minx,miny,minz,maxx,maxy,maxz\n");
     for(const Variant &variant : VARIANTS) {
         if(!variant.tree)
             continue;
@@ -95,13 +104,9 @@ int main(int argc, char **argv) {
         size_t level_number = 0;
         for(const KDTree::Level &level : full.kd_tree()->levels())
             fprintf(ebenen, "%s,%zu,%zu,%zu\n", variant.name, level_number++, level.nodes, level.objects);
-        for(const KDTree::NodeBox &node : full.kd_tree()->node_boxes(6))
-            fprintf(boxen, "%s,%zu,%f,%f,%f,%f,%f,%f\n", variant.name, node.level, node.box.min[0], node.box.min[1], node.box.min[2],
-                    node.box.max[0], node.box.max[1], node.box.max[2]);
     }
     fclose(baum);
     fclose(ebenen);
-    fclose(boxen);
 
     // ---- Schnitttests je Pixel der Primaerstrahlen als Rohdaten fuer die Heatmaps (uint32, Zeile fuer Zeile)
     const int heat_w = 640, heat_h = 480;
@@ -119,13 +124,13 @@ int main(int argc, char **argv) {
                 tests[size_t(y) * heat_w + x] = uint32_t(full.intersection_tests - before);
             }
         }
-        FILE *heat = fopen((out + "/heat_" + variant.name + ".bin").c_str(), "wb");
+        FILE *heat = open_output((out + "/heat_" + variant.name + ".bin"), "wb");
         fwrite(tests.data(), sizeof(uint32_t), tests.size(), heat);
         fclose(heat);
     }
 
     // ---- Schnitttests je Strahl in Abhaengigkeit von der Zahl der Dreiecke (zufaellige Teilmengen der Szene)
-    FILE *skalierung = fopen((out + "/skalierung.csv").c_str(), "w");
+    FILE *skalierung = open_output((out + "/skalierung.csv"), "w");
     fprintf(skalierung, "dreiecke,strategie,tests_je_strahl,boxen_je_strahl,bauen_ms\n");
     std::vector<const TriangleObject *> shuffled = all;
     std::mt19937 generator(12345);
@@ -205,7 +210,7 @@ int main(int argc, char **argv) {
         }
         double division_ns = milliseconds_since(start) * 1e6 / double(division_tests);
 
-        FILE *kosten = fopen((out + "/kosten.csv").c_str(), "w");
+        FILE *kosten = open_output((out + "/kosten.csv"), "w");
         fprintf(kosten, "dreieck_ns,box_ns,box_division_ns,verhaeltnis,treffer_dreieck,treffer_box,treffer_box_division\n");
         fprintf(kosten, "%.3f,%.3f,%.3f,%.3f,%llu,%llu,%llu\n", object_ns, box_ns, division_ns, box_ns / object_ns,
                 (unsigned long long) object_hits, (unsigned long long) box_hits, (unsigned long long) division_hits);
@@ -213,7 +218,7 @@ int main(int argc, char **argv) {
     }
 
     // ---- Auswahl des Medians: Median of Medians gegen std::nth_element und Sortieren
-    FILE *auswahl = fopen((out + "/auswahl.csv").c_str(), "w");
+    FILE *auswahl = open_output((out + "/auswahl.csv"), "w");
     fprintf(auswahl, "n,median_of_medians_us,nth_element_us,sort_us\n");
     for(size_t n : {1000u, 4000u, 16000u, 64000u, 256000u, 1000000u}) {
         std::vector<float> values(n);

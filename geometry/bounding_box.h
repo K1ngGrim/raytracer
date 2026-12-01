@@ -53,8 +53,15 @@ public:
     // Strahl ab und wird fuer viele Boxen gebraucht, so entfallen die sechs Divisionen je Box. Ist die Richtung in
     // einer Koordinate 0, ist der Kehrwert unendlich und der Strahl liegt in dieser Achse entweder immer oder nie
     // zwischen den Seiten. Das liefert die Gleitkommarechnung von selbst, ein Strahl genau auf einer Seite
-    // (0 mal unendlich ergibt keine Zahl) gilt als innen.
+    // (0 mal unendlich ergibt keine Zahl) gilt als innen. Das setzt +unendlich voraus, den Kehrwert daher mit
+    // inverse_direction bilden.
     bool intersects(const Vector3df &origin, const Vector3df &inverse_direction, float max_t, float &t_enter) const;
 };
+
+// Kehrwert der Richtung fuer den Slab-Test. Eine Komponente -0 wird vorher zu +0, sonst waere ihr Kehrwert
+// -unendlich und ein Strahl genau auf einer Seite der Box faende von der anderen Seite her keinen Eintritt.
+inline Vector3df inverse_direction(const Vector3df &direction) {
+    return {1.f / (direction.vector[0] + 0.f), 1.f / (direction.vector[1] + 0.f), 1.f / (direction.vector[2] + 0.f)};
+}
 
 #endif

@@ -1,5 +1,6 @@
 #include "scene_object.h"
 #include <cmath>
+#include <utility>
 
 SphereObject::SphereObject(Sphere3df sphere, Material material) : SceneObject(material), sphere(sphere) {}
 
@@ -69,6 +70,12 @@ BadouelTriangle::BadouelTriangle(Triangle3df triangle, Material material) : Tria
     }
     this->axis_u = dominant == 0 ? 1 : 0;
     this->axis_v = dominant == 2 ? 1 : 2;
+
+    // Die Reihenfolge der beiden Achsen ist frei. Hat die erste Kante b - a auf der ersten Achse die groessere
+    // Komponente, teilt intersects durch u1 und nicht durch eine Zahl nahe 0, sonst loescht sich alpha aus.
+    Vector3df edge = triangle.get_b() - triangle.get_a();
+    if(std::fabs(edge[this->axis_u]) < std::fabs(edge[this->axis_v]))
+        std::swap(this->axis_u, this->axis_v);
 }
 
 // Badouel, "An Efficient Ray-Polygon Intersection", Graphics Gems (1990)

@@ -109,7 +109,8 @@ TEST(BADOUEL, MissesBesideBehindAndParallel) {
   EXPECT_FALSE( object.intersects(Ray3df{{1.f, 1.f, 2.f}, {1.f, 0.f, 0.f}}, context) );    // parallel
 }
 
-// b - a steht senkrecht auf der ersten Projektionsachse, dafuer hat Badouel einen eigenen Zweig
+// b - a steht senkrecht auf einer der beiden Projektionsachsen. Die Achsen werden so geordnet, dass trotzdem
+// durch die groessere Komponente geteilt wird.
 TEST(BADOUEL, HandlesEdgeParallelToProjectionAxis) {
   BadouelTriangle object(Triangle3df({0.f, 0.f, 0.f}, {0.f, 2.f, 0.f}, {2.f, 0.f, 0.f}), Material());
   Intersection_Context<float, 3> context{};
@@ -118,6 +119,26 @@ TEST(BADOUEL, HandlesEdgeParallelToProjectionAxis) {
   EXPECT_NEAR(0.25f, context.v, 0.0001);         // Gewicht von b
   EXPECT_NEAR(0.5f, context.u, 0.0001);          // Gewicht von a
   EXPECT_FALSE( object.intersects(Ray3df{{1.5f, 1.5f, 1.f}, {0.f, 0.f, -1.f}}, context) );
+}
+
+// b - a ist fast parallel zu einer Projektionsachse (Komponente 1e-8). Ohne geordnete Achsen loeschte sich
+// alpha aus, ein Punkt ausserhalb galt als Treffer und u, v waren falsch.
+TEST(BADOUEL, EdgeAlmostParallelToProjectionAxis) {
+  Triangle3df geometry({0.f, 0.f, 0.f}, {1e-8f, 1.f, 0.f}, {1.f, 0.f, 0.f});
+  BadouelTriangle badouel(geometry, Material());
+  MoellerTrumboreTriangle moeller(geometry, Material());
+  Intersection_Context<float, 3> bd{}, mt{};
+
+  Ray3df outside = {{0.5f, 0.6f, 1.f}, {0.f, 0.f, -1.f}};   // x + y > 1
+  EXPECT_FALSE( badouel.intersects(outside, bd) );
+  EXPECT_FALSE( moeller.intersects(outside, mt) );
+
+  Ray3df inside = {{0.25f, 0.25f, 1.f}, {0.f, 0.f, -1.f}};
+  ASSERT_TRUE( badouel.intersects(inside, bd) );
+  ASSERT_TRUE( moeller.intersects(inside, mt) );
+  EXPECT_NEAR(mt.u, bd.u, 1e-5f);
+  EXPECT_NEAR(mt.v, bd.v, 1e-5f);
+  EXPECT_NEAR(0.5f, bd.u, 1e-5f);
 }
 
 // Beide Schnittverfahren muessen in derselben Szene dasselbe Objekt im selben Abstand finden

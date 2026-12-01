@@ -1,6 +1,7 @@
 #include "camera.h"
 #include "shader.h"
 #include "gtest/gtest.h"
+#include <cmath>
 
 namespace {
 
@@ -16,6 +17,20 @@ TEST(CAMERA, CenterRayLooksAtTarget) {
   EXPECT_NEAR(0.0f, direction[0], 0.0001);
   EXPECT_NEAR(0.0f, direction[1], 0.0001);
   EXPECT_NEAR(-1.0f, direction[2], 0.0001);
+}
+
+// Blick senkrecht nach unten: up und Blickrichtung sind parallel, die Strahlen duerfen trotzdem nicht NaN sein
+TEST(CAMERA, LookingStraightDownGivesValidRays) {
+  Camera camera(64, 48);
+  camera.place({0.f, 10.f, 0.f}, {0.f, 0.f, 0.f}, 40.f);
+  for (float x : {0.f, 32.f, 63.f}) {
+    Ray3df ray = camera.primary_ray(x, 24.f);
+    for (size_t k = 0; k < 3; ++k)
+      EXPECT_FALSE( std::isnan(ray.direction[k]) );
+  }
+  Vector3df center = camera.primary_ray(31.5f, 23.5f).direction;
+  center.normalize();
+  EXPECT_NEAR(-1.0f, center[1], 0.0001);
 }
 
 TEST(CAMERA, UpperLeftPixelLiesLeftAndUp) {

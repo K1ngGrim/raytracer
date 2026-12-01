@@ -59,8 +59,8 @@ color Shader::direct_light(const Material &material, Vector3df point, Vector3df 
             continue;
 
         color lit = cos_theta * material.diffuse;
-        if(material.reflects()) {
-            // Glanzlicht nach Phong: Richtung zum Licht an der Normale gespiegelt und mit der Richtung zum Auge verglichen
+        if(material.reflects() && material.shininess > 0.f) {
+            // Glanzlicht nach Phong (ohne Exponent waere es ueber die ganze Halbkugel gleich hell und entfaellt): Richtung zum Licht an der Normale gespiegelt und mit der Richtung zum Auge verglichen
             Vector3df mirrored = 2.f * cos_theta * normal - l;
             float cos_alpha = mirrored * to_viewer;
             if(cos_alpha > 0.f)

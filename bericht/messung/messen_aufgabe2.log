@@ -1,0 +1,240 @@
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:4:10: warning: class template 'Intersection_Context' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+    4 | template class Intersection_Context<float,3u>;
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.h:20:8: note: previous use is here
+   20 | struct Intersection_Context {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:4:10: note: did you mean struct here?
+    4 | template class Intersection_Context<float,3u>;
+      |          ^~~~~
+      |          struct
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:6:10: warning: class template 'Ray' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+    6 | template class Ray<float, 2u>;
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.h:13:8: note: previous use is here
+   13 | struct Ray {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:6:10: note: did you mean struct here?
+    6 | template class Ray<float, 2u>;
+      |          ^~~~~
+      |          struct
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:7:10: warning: class template 'Ray' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+    7 | template class Ray<float, 3u>; 
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.h:13:8: note: previous use is here
+   13 | struct Ray {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:7:10: note: did you mean struct here?
+    7 | template class Ray<float, 3u>; 
+      |          ^~~~~
+      |          struct
+In file included from /Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:2:
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.tcc:12:19: warning: use of bitwise '&' with boolean operands [-Wbitwise-instead-of-logical]
+   12 |     intersects &= (center[i] - half_edge_length[i] - aabb.half_edge_length[i] <= aabb.center[i]) 
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   13 |                      & (aabb.center[i] <= center[i] + half_edge_length[i] + aabb.half_edge_length[i]);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      &&
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:9:16: note: in instantiation of member function 'AxisAlignedBoundingBox<float, 2>::intersects' requested here
+    9 | template class AxisAlignedBoundingBox<float, 2u>;
+      |                ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.tcc:12:19: note: cast one or both operands to int to silence this warning
+   12 |     intersects &= (center[i] - half_edge_length[i] - aabb.half_edge_length[i] <= aabb.center[i]) 
+      |                   ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.tcc:12:19: warning: use of bitwise '&' with boolean operands [-Wbitwise-instead-of-logical]
+   12 |     intersects &= (center[i] - half_edge_length[i] - aabb.half_edge_length[i] <= aabb.center[i]) 
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   13 |                      & (aabb.center[i] <= center[i] + half_edge_length[i] + aabb.half_edge_length[i]);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      &&
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:10:16: note: in instantiation of member function 'AxisAlignedBoundingBox<float, 3>::intersects' requested here
+   10 | template class AxisAlignedBoundingBox<float, 3u>; 
+      |                ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.tcc:12:19: note: cast one or both operands to int to silence this warning
+   12 |     intersects &= (center[i] - half_edge_length[i] - aabb.half_edge_length[i] <= aabb.center[i]) 
+      |                   ^
+5 warnings generated.
+/Users/flori/Documents/Workspace/raytracer/math/math.cc:8:10: warning: class template 'Vector' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+    8 | template class Vector<float, 2u>;
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/math/math.h:12:8: note: previous use is here
+   12 | struct Vector {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/math/math.cc:8:10: note: did you mean struct here?
+    8 | template class Vector<float, 2u>;
+      |          ^~~~~
+      |          struct
+/Users/flori/Documents/Workspace/raytracer/math/math.cc:9:10: warning: class template 'Vector' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+    9 | template class Vector<float, 3u>; 
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/math/math.h:12:8: note: previous use is here
+   12 | struct Vector {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/math/math.cc:9:10: note: did you mean struct here?
+    9 | template class Vector<float, 3u>; 
+      |          ^~~~~
+      |          struct
+/Users/flori/Documents/Workspace/raytracer/math/math.cc:10:10: warning: class template 'Vector' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+   10 | template class Vector<float, 4u>;
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/math/math.h:12:8: note: previous use is here
+   12 | struct Vector {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/math/math.cc:10:10: note: did you mean struct here?
+   10 | template class Vector<float, 4u>;
+      |          ^~~~~
+      |          struct
+3 warnings generated.
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:4:10: warning: class template 'Intersection_Context' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+    4 | template class Intersection_Context<float,3u>;
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.h:20:8: note: previous use is here
+   20 | struct Intersection_Context {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:4:10: note: did you mean struct here?
+    4 | template class Intersection_Context<float,3u>;
+      |          ^~~~~
+      |          struct
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:6:10: warning: class template 'Ray' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+    6 | template class Ray<float, 2u>;
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.h:13:8: note: previous use is here
+   13 | struct Ray {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:6:10: note: did you mean struct here?
+    6 | template class Ray<float, 2u>;
+      |          ^~~~~
+      |          struct
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:7:10: warning: class template 'Ray' was previously declared as a struct template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+    7 | template class Ray<float, 3u>; 
+      |          ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.h:13:8: note: previous use is here
+   13 | struct Ray {
+      |        ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:7:10: note: did you mean struct here?
+    7 | template class Ray<float, 3u>; 
+      |          ^~~~~
+      |          struct
+In file included from /Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:2:
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.tcc:12:19: warning: use of bitwise '&' with boolean operands [-Wbitwise-instead-of-logical]
+   12 |     intersects &= (center[i] - half_edge_length[i] - aabb.half_edge_length[i] <= aabb.center[i]) 
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   13 |                      & (aabb.center[i] <= center[i] + half_edge_length[i] + aabb.half_edge_length[i]);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      &&
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:9:16: note: in instantiation of member function 'AxisAlignedBoundingBox<float, 2>::intersects' requested here
+    9 | template class AxisAlignedBoundingBox<float, 2u>;
+      |                ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.tcc:12:19: note: cast one or both operands to int to silence this warning
+   12 |     intersects &= (center[i] - half_edge_length[i] - aabb.half_edge_length[i] <= aabb.center[i]) 
+      |                   ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.tcc:12:19: warning: use of bitwise '&' with boolean operands [-Wbitwise-instead-of-logical]
+   12 |     intersects &= (center[i] - half_edge_length[i] - aabb.half_edge_length[i] <= aabb.center[i]) 
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   13 |                      & (aabb.center[i] <= center[i] + half_edge_length[i] + aabb.half_edge_length[i]);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      &&
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.cc:10:16: note: in instantiation of member function 'AxisAlignedBoundingBox<float, 3>::intersects' requested here
+   10 | template class AxisAlignedBoundingBox<float, 3u>; 
+      |                ^
+/Users/flori/Documents/Workspace/raytracer/geometry/geometry.tcc:12:19: note: cast one or both operands to int to silence this warning
+   12 |     intersects &= (center[i] - half_edge_length[i] - aabb.half_edge_length[i] <= aabb.center[i]) 
+      |                   ^
+5 warnings generated.
+2 mt_brute_1024x768_s1 Lauf 1: 197241.1 ms
+2 mt_brute_1024x768_s1 Lauf 2: 2001518.4 ms
+2 mt_brute_1024x768_s1 Lauf 3: 194406.9 ms
+2 mt_middle_1024x768_s1 Lauf 1: 3535.1 ms
+2 mt_middle_1024x768_s1 Lauf 2: 3530.5 ms
+2 mt_middle_1024x768_s1 Lauf 3: 3646.8 ms
+2 mt_median_1024x768_s1 Lauf 1: 3367.6 ms
+2 mt_median_1024x768_s1 Lauf 2: 3334.7 ms
+2 mt_median_1024x768_s1 Lauf 3: 3334.1 ms
+2 mt_sah_1024x768_s1 Lauf 1: 1979.0 ms
+2 mt_sah_1024x768_s1 Lauf 2: 1979.5 ms
+2 mt_sah_1024x768_s1 Lauf 3: 1974.3 ms
+2 mt_median_1024x768_s16 Lauf 1: 52670.0 ms
+2 mt_median_1024x768_s16 Lauf 2: 52659.3 ms
+2 mt_median_1024x768_s16 Lauf 3: 54792.7 ms
+2 mt_sah_1024x768_s16 Lauf 1: 30998.9 ms
+2 mt_sah_1024x768_s16 Lauf 2: 31158.3 ms
+2 mt_sah_1024x768_s16 Lauf 3: 31338.4 ms
+2 mt_middle_leaf1_1024x768_s1 Lauf 1: 3525.5 ms
+2 mt_middle_leaf1_1024x768_s1 Lauf 2: 3570.5 ms
+2 mt_middle_leaf1_1024x768_s1 Lauf 3: 3763.8 ms
+2 mt_median_leaf1_1024x768_s1 Lauf 1: 3504.8 ms
+2 mt_median_leaf1_1024x768_s1 Lauf 2: 3319.8 ms
+2 mt_median_leaf1_1024x768_s1 Lauf 3: 3345.9 ms
+2 mt_middle_leaf2_1024x768_s1 Lauf 1: 3525.5 ms
+2 mt_middle_leaf2_1024x768_s1 Lauf 2: 3550.2 ms
+2 mt_middle_leaf2_1024x768_s1 Lauf 3: 3599.3 ms
+2 mt_median_leaf2_1024x768_s1 Lauf 1: 3321.2 ms
+2 mt_median_leaf2_1024x768_s1 Lauf 2: 3327.2 ms
+2 mt_median_leaf2_1024x768_s1 Lauf 3: 3335.6 ms
+2 mt_middle_leaf4_1024x768_s1 Lauf 1: 3552.9 ms
+2 mt_middle_leaf4_1024x768_s1 Lauf 2: 3592.3 ms
+2 mt_middle_leaf4_1024x768_s1 Lauf 3: 3573.6 ms
+2 mt_median_leaf4_1024x768_s1 Lauf 1: 3325.9 ms
+2 mt_median_leaf4_1024x768_s1 Lauf 2: 3322.8 ms
+2 mt_median_leaf4_1024x768_s1 Lauf 3: 3347.6 ms
+2 mt_middle_leaf8_1024x768_s1 Lauf 1: 3617.1 ms
+2 mt_middle_leaf8_1024x768_s1 Lauf 2: 3653.6 ms
+2 mt_middle_leaf8_1024x768_s1 Lauf 3: 3566.7 ms
+2 mt_median_leaf8_1024x768_s1 Lauf 1: 3333.3 ms
+2 mt_median_leaf8_1024x768_s1 Lauf 2: 3324.6 ms
+2 mt_median_leaf8_1024x768_s1 Lauf 3: 3351.2 ms
+2 mt_middle_leaf16_1024x768_s1 Lauf 1: 3589.0 ms
+2 mt_middle_leaf16_1024x768_s1 Lauf 2: 3631.1 ms
+2 mt_middle_leaf16_1024x768_s1 Lauf 3: 3770.9 ms
+2 mt_median_leaf16_1024x768_s1 Lauf 1: 3445.1 ms
+2 mt_median_leaf16_1024x768_s1 Lauf 2: 3373.3 ms
+2 mt_median_leaf16_1024x768_s1 Lauf 3: 3360.3 ms
+2 mt_middle_leaf32_1024x768_s1 Lauf 1: 3551.2 ms
+2 mt_middle_leaf32_1024x768_s1 Lauf 2: 3557.8 ms
+2 mt_middle_leaf32_1024x768_s1 Lauf 3: 3558.4 ms
+2 mt_median_leaf32_1024x768_s1 Lauf 1: 3407.9 ms
+2 mt_median_leaf32_1024x768_s1 Lauf 2: 3409.0 ms
+2 mt_median_leaf32_1024x768_s1 Lauf 3: 3500.8 ms
+2 mt_middle_leaf64_1024x768_s1 Lauf 1: 3700.6 ms
+2 mt_middle_leaf64_1024x768_s1 Lauf 2: 3666.1 ms
+2 mt_middle_leaf64_1024x768_s1 Lauf 3: 3663.6 ms
+2 mt_median_leaf64_1024x768_s1 Lauf 1: 3527.6 ms
+2 mt_median_leaf64_1024x768_s1 Lauf 2: 3531.2 ms
+2 mt_median_leaf64_1024x768_s1 Lauf 3: 3537.1 ms
+2 mt_brute_320x240_s1 Lauf 1: 18928.5 ms
+2 mt_brute_320x240_s1 Lauf 2: 19146.6 ms
+2 mt_brute_320x240_s1 Lauf 3: 18894.8 ms
+2 mt_median_320x240_s1 Lauf 1: 329.6 ms
+2 mt_median_320x240_s1 Lauf 2: 329.7 ms
+2 mt_median_320x240_s1 Lauf 3: 333.5 ms
+2 mt_sah_320x240_s1 Lauf 1: 198.1 ms
+2 mt_sah_320x240_s1 Lauf 2: 198.0 ms
+2 mt_sah_320x240_s1 Lauf 3: 197.7 ms
+2 mt_brute_640x480_s1 Lauf 1: 75362.9 ms
+2 mt_brute_640x480_s1 Lauf 2: 75916.6 ms
+2 mt_brute_640x480_s1 Lauf 3: 76127.8 ms
+2 mt_median_640x480_s1 Lauf 1: 1327.8 ms
+2 mt_median_640x480_s1 Lauf 2: 1311.6 ms
+2 mt_median_640x480_s1 Lauf 3: 1311.8 ms
+2 mt_sah_640x480_s1 Lauf 1: 800.3 ms
+2 mt_sah_640x480_s1 Lauf 2: 780.7 ms
+2 mt_sah_640x480_s1 Lauf 3: 780.0 ms
+2 mt_median_1920x1080_s1 Lauf 1: 6602.6 ms
+2 mt_median_1920x1080_s1 Lauf 2: 6595.8 ms
+2 mt_median_1920x1080_s1 Lauf 3: 6605.2 ms
+2 mt_sah_1920x1080_s1 Lauf 1: 3914.8 ms
+2 mt_sah_1920x1080_s1 Lauf 2: 3914.8 ms
+2 mt_sah_1920x1080_s1 Lauf 3: 3915.3 ms
+2 badouel_median_1024x768_s1 Lauf 1: 5585.3 ms
+2 badouel_median_1024x768_s1 Lauf 2: 5591.9 ms
+2 badouel_median_1024x768_s1 Lauf 3: 5589.5 ms
+160x120: 1 Pixel, 1 mit max. 1 Stufe; groessere Abweichungen:
+320x240: 7 Pixel, 7 mit max. 1 Stufe; groessere Abweichungen:
+640x480: 20 Pixel, 18 mit max. 1 Stufe; groessere Abweichungen:
+   (204, 439) max 230
+   (390, 216) max 3
+1024x768 middle: 0 Pixel verschieden, 0 mit max. 1 Stufe
+1024x768 median: 0 Pixel verschieden, 0 mit max. 1 Stufe
+1024x768 sah: 0 Pixel verschieden, 0 mit max. 1 Stufe
+1024x768 badouel/median gegen mt/median: 43 Pixel verschieden, 37 mit max. 1 Stufe
+fertig: /Users/flori/Documents/Workspace/raytracer/bericht/messung/messungen.csv

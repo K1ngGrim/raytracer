@@ -61,7 +61,7 @@ bool BoundingBox::contains(Vector3df point) const {
 }
 
 bool BoundingBox::intersects(const Ray3df &ray, float max_t, float &t_enter) const {
-    Vector3df inverse = {1.f / ray.direction.vector[0], 1.f / ray.direction.vector[1], 1.f / ray.direction.vector[2]};
+    Vector3df inverse = inverse_direction(ray.direction);
     return this->intersects(ray.origin, inverse, max_t, t_enter);
 }
 
@@ -70,7 +70,8 @@ bool BoundingBox::intersects(const Vector3df &origin, const Vector3df &inverse_d
         return false;
 
     // Eine Zahl, die keine ist (Ursprung genau auf einer Seite bei Richtung 0), faellt bei std::max und std::min
-    // heraus, weil jeder Vergleich mit ihr falsch ist und das erste Argument bleibt. Die Achse schraenkt dann nichts ein.
+    // heraus, weil jeder Vergleich mit ihr falsch ist und das erste Argument bleibt. Die Achse schraenkt dann nichts ein,
+    // sofern der Kehrwert +unendlich ist (siehe inverse_direction).
     float t0 = 0.f, t1 = max_t;
     for(size_t axis = 0; axis < 3; ++axis) {
         float near = (this->min.vector[axis] - origin.vector[axis]) * inverse_direction.vector[axis];

@@ -191,4 +191,18 @@ TEST(BOUNDING_BOX_SLAB, GrazingHitsAreNotLostByRounding) {
   EXPECT_EQ(0, missed);
 }
 
+
+// Eine Richtungskomponente -0 muss sich wie +0 verhalten: der Strahl liegt genau auf einer Seite der Box
+TEST(BOUNDING_BOX_SLAB, NegativeZeroDirectionOnTheSideCountsAsHit) {
+  BoundingBox box({0.f, 0.f, 0.f}, {1.f, 1.f, 1.f});
+  float t;
+  for (float x : {0.f, 1.f}) {   // auf der kleinsten und der groessten Seite in x
+    for (float zero : {0.f, -0.f}) {
+      Ray3df ray = {{x, 0.5f, 2.f}, {zero, 0.f, -1.f}};
+      EXPECT_TRUE( box.intersects(ray, inf(), t) ) << "x " << x << ", Richtung " << zero;
+      EXPECT_TRUE( box.intersects(ray.origin, inverse_direction(ray.direction), inf(), t) ) << "x " << x << ", Richtung " << zero;
+    }
+  }
+}
+
 }

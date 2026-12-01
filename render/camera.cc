@@ -16,6 +16,8 @@ void Camera::place(Vector3df position, Vector3df target, float fov_degrees) {
     Vector3df w = position - target;
     w.normalize();
     Vector3df up = {0.f, 1.f, 0.f};
+    if(std::fabs(w * up) > 0.999f)   // Blick fast senkrecht nach oben oder unten: up und w waeren parallel
+        up = {0.f, 0.f, -1.f};
     Vector3df u = up.cross_product(w);
     u.normalize();
     Vector3df v = w.cross_product(u);

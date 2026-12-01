@@ -1,5 +1,7 @@
 #include <algorithm>
+#include <cerrno>
 #include <chrono>
+#include <climits>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -46,6 +48,17 @@ static void place_camera_and_light(Scene &scene, Camera &camera, Vector3df bound
            center[0], center[1], center[2], light.position[0], light.position[1], light.position[2]);
 }
 
+// liest eine ganze Zahl ab 1 und hoechstens INT_MAX. Falsch bei Text, Resten wie "8x" oder Ueberlauf.
+static bool parse_positive(const char *text, int &value) {
+    errno = 0;
+    char *end = nullptr;
+    long parsed = strtol(text, &end, 10);
+    if (end == text || *end != '\0' || errno == ERANGE || parsed < 1 || parsed > INT_MAX)
+        return false;
+    value = int(parsed);
+    return true;
+}
+
 static double milliseconds_since(std::chrono::steady_clock::time_point start) {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
 }
@@ -66,14 +79,16 @@ int main(int argc, char** argv) {
     KDTree::Strategy strategy = KDTree::Strategy::Median;
     int leaf_size = 16;
 
-    for (int i = 1; i < argc; ++i) {
-        if (strcmp(argv[i], "-w") == 0 && i + 1 < argc)         width = atoi(argv[++i]);
-        else if (strcmp(argv[i], "-h") == 0 && i + 1 < argc)    height = atoi(argv[++i]);
-        else if (strcmp(argv[i], "-s") == 0 && i + 1 < argc)    samples = atoi(argv[++i]);
-        else if (strcmp(argv[i], "-d") == 0 && i + 1 < argc)    depth = atoi(argv[++i]);
-        else if (strcmp(argv[i], "-o") == 0 && i + 1 < argc)    output = argv[++i];
+    bool valid = true;
+    for (int i = 1; i < argc && valid; ++i) {
+        bool has_value = i + 1 < argc;
+        if (strcmp(argv[i], "-w") == 0 && has_value)            valid = parse_positive(argv[++i], width);
+        else if (strcmp(argv[i], "-h") == 0 && has_value)       valid = parse_positive(argv[++i], height);
+        else if (strcmp(argv[i], "-s") == 0 && has_value)       valid = parse_positive(argv[++i], samples);
+        else if (strcmp(argv[i], "-d") == 0 && has_value)       valid = parse_positive(argv[++i], depth);
+        else if (strcmp(argv[i], "--leaf") == 0 && has_value)   valid = parse_positive(argv[++i], leaf_size);
+        else if (strcmp(argv[i], "-o") == 0 && has_value && argv[i + 1][0] != '-') output = argv[++i];
         else if (strcmp(argv[i], "--badouel") == 0)             method = TriangleMethod::Badouel;
-        else if (strcmp(argv[i], "--leaf") == 0 && i + 1 < argc) leaf_size = atoi(argv[++i]);
         else if (strcmp(argv[i], "--accel") == 0 && i + 1 < argc) {
             std::string kind = argv[++i];
             use_tree = kind != "brute";
@@ -83,13 +98,15 @@ int main(int argc, char** argv) {
             else if (kind != "brute")   { printf("Unknown acceleration structure %s\n", kind.c_str()); return 1; }
         }
         else if (argv[i][0] != '-' && scene_file.empty())       scene_file = argv[i];
-        else {
-            printf("Usage: raytracer [scene.obj] [-w width] [-h height] [-s samples] [-d depth] [--badouel] [--accel brute|middle|median|sah] [--leaf n] [-o output.bmp]\n");
-            return 1;
-        }
+        else                                                    valid = false;
     }
-    if (width < 1 || height < 1 || samples < 1 || depth < 1 || leaf_size < 1 || !bmp_fits(width, height)) {
-        printf("Invalid image size or number of samples\n");
+    if (!valid) {
+        printf("Usage: raytracer [scene.obj] [-w width] [-h height] [-s samples] [-d depth] [--badouel] [--accel brute|middle|median|sah] [--leaf n] [-o output.bmp]\n"
+               "       width, height, samples, depth and n are whole numbers of at least 1\n");
+        return 1;
+    }
+    if (!bmp_fits(width, height)) {
+        printf("Image too large for a BMP file\n");
         return 1;
     }
 

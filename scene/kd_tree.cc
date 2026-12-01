@@ -205,7 +205,7 @@ const SceneObject *KDTree::nearest(const Ray3df &ray, Intersection_Context<float
     const SceneObject *nearest = nullptr;
     if(this->root) {
         float nearest_t = std::numeric_limits<float>::max();
-        Vector3df inverse = {1.f / ray.direction.vector[0], 1.f / ray.direction.vector[1], 1.f / ray.direction.vector[2]};
+        Vector3df inverse = inverse_direction(ray.direction);
         this->nearest_in(*this->root, ray, inverse, nearest_t, result, nearest, counters);
     }
     return nearest;
@@ -219,7 +219,8 @@ void KDTree::nearest_in(const Node &node, const Ray3df &ray, const Vector3df &in
     if(!node.box.intersects(ray.origin, inverse, nearest_t, t_enter))
         return;
 
-    // zuerst die Seite des Strahlursprungs. Hat sie einen Treffer gebracht, scheitert die andere meist schon am Slab-Test.
+    // zuerst der Teilbaum, den der Strahl zuerst durchlaeuft: bei positiver Richtung auf der Achse der linke.
+    // Hat er einen Treffer gebracht, scheitert der andere meist schon am Slab-Test.
     const Node *first = node.left.get(), *second = node.right.get();
     if(ray.direction.vector[node.axis] < 0.f)
         std::swap(first, second);
@@ -254,7 +255,7 @@ void KDTree::nearest_in(const Node &node, const Ray3df &ray, const Vector3df &in
 bool KDTree::any(const Ray3df &ray, float max_t, Counters &counters) const {
     if(!this->root)
         return false;
-    Vector3df inverse = {1.f / ray.direction.vector[0], 1.f / ray.direction.vector[1], 1.f / ray.direction.vector[2]};
+    Vector3df inverse = inverse_direction(ray.direction);
     return this->any_in(*this->root, ray, inverse, max_t, counters);
 }
 

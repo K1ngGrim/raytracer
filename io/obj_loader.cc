@@ -9,14 +9,19 @@
 
 namespace {
 
-// Materialwerte der .mtl-Datei. d ist die Deckkraft, 1 - d der durchsichtige Anteil.
-// Ka, Kd, Ks, Ns und Ni werden unveraendert uebernommen. illum wird nicht ausgewertet, ob ein Material
-// spiegelt, ergibt sich allein aus Ks.
+// Zeile ohne Kommentar: alles ab dem ersten # entfaellt
+std::string strip_comment(const std::string &line) {
+    return line.substr(0, line.find('#'));
+}
+
 std::string directory_of(const std::string &path) {
     size_t slash = path.find_last_of("/\\");
     return slash == std::string::npos ? std::string() : path.substr(0, slash + 1);
 }
 
+// Materialwerte der .mtl-Datei. d ist die Deckkraft, Tr der durchsichtige Anteil 1 - d.
+// Ka, Kd, Ks, Ns und Ni werden unveraendert uebernommen. illum wird nicht ausgewertet, ob ein Material
+// spiegelt, ergibt sich allein aus Ks.
 void load_mtl(const std::string &path, std::map<std::string, Material> &materials) {
     std::ifstream file(path);
     if (!file) {
@@ -28,11 +33,20 @@ void load_mtl(const std::string &path, std::map<std::string, Material> &material
     Material entry;
     bool open = false;
     auto finish = [&]() { if (open) materials[name] = entry; };
-    auto read_color = [](std::istringstream &in, color &target) { in >> target[0] >> target[1] >> target[2]; };
+    // Farbe aus drei Werten. Nach der Spezifikation gilt ein einzelner Wert fuer alle drei Kanaele.
+    auto read_color = [](std::istringstream &in, color &target) {
+        float r = 0.f, g = 0.f, b = 0.f;
+        if (!(in >> r))
+            return;
+        if (in >> g >> b)
+            target = {r, g, b};
+        else
+            target = {r, r, r};
+    };
 
     std::string line;
     while (std::getline(file, line)) {
-        std::istringstream in(line);
+        std::istringstream in(strip_comment(line));
         std::string key;
         in >> key;
         if (key == "newmtl") {
@@ -51,11 +65,20 @@ void load_mtl(const std::string &path, std::map<std::string, Material> &material
         } else if (key == "Ni") {
             in >> entry.refraction_index;
         } else if (key == "d") {
-            float d = 1.f;
-            in >> d;
-            entry.transparency = 1.f - d;
+            // "d -halo wert" wird wie "d wert" gelesen, die Abhaengigkeit vom Blickwinkel entfaellt
+            std::string value;
+            in >> value;
+            if (value == "-halo")
+                in >> value;
+            try {
+                entry.transparency = 1.f - std::stof(value);
+            } catch (const std::exception &) {
+                printf("Warning: invalid value for d in %s\n", path.c_str());
+            }
         } else if (key == "Tr") {
-            in >> entry.transparency;
+            float tr = 0.f;
+            if (in >> tr)
+                entry.transparency = tr;
         }
     }
     finish();
@@ -111,7 +134,7 @@ bool load_obj(const std::string &path, Scene &scene, TriangleMethod method, Vect
 
     std::string line;
     while (std::getline(file, line)) {
-        std::istringstream in(line);
+        std::istringstream in(strip_comment(line));
         std::string key;
         in >> key;
 
@@ -125,8 +148,8 @@ bool load_obj(const std::string &path, Scene &scene, TriangleMethod method, Vect
             normals.push_back(n);
         } else if (key == "mtllib") {
             std::string name;
-            in >> name;
-            load_mtl(directory_of(path) + name, materials);
+            while (in >> name)   // eine Zeile darf mehrere Materialdateien nennen
+                load_mtl(directory_of(path) + name, materials);
         } else if (key == "usemtl") {
             std::string name;
             in >> name;

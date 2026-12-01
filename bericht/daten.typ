@@ -4,8 +4,15 @@
 #let roh = csv("messung/messungen.csv", row-type: dictionary)
 #let dreiecke = 18032
 
+// Aufgabe 1: Brute-Force-Suche, nur die Zeilen mit aufgabe = 1
 #let laeufe(verfahren, breite, hoehe, samples) = roh.filter(r => (
-  r.verfahren == verfahren and r.breite == str(breite) and r.hoehe == str(hoehe) and r.samples == str(samples)
+  r.aufgabe == "1" and r.verfahren == verfahren and r.breite == str(breite) and r.hoehe == str(hoehe) and r.samples == str(samples)
+))
+
+// Aufgabe 2: Suchstruktur (brute, middle, median, sah) und Blattgroesse, bei der Voreinstellung ohne Blattgroesse leer
+#let laeufe2(struktur, verfahren, breite, hoehe, samples, blatt: "") = roh.filter(r => (
+  r.aufgabe == "2" and r.struktur == struktur and r.verfahren == verfahren and r.breite == str(breite)
+  and r.hoehe == str(hoehe) and r.samples == str(samples) and r.blatt == str(blatt)
 ))
 
 #let median(werte) = {
@@ -33,3 +40,9 @@
 
 // formatierte Zahl fuer den Fliesstext und fuer Tabellenzellen
 #let z(x, stellen: 1) = num(fest(x, stellen))
+
+// Aufgabe 2: Zeiten in Sekunden bzw. Millisekunden, Zaehler (in allen Laeufen gleich) und Median ueber die Laeufe
+#let zeiten2(st, v, w, h, s, blatt: "") = laeufe2(st, v, w, h, s, blatt: blatt).map(r => float(r.rendern_ms) / 1000)
+#let zeit2(st, v, w, h, s, blatt: "") = median(zeiten2(st, v, w, h, s, blatt: blatt))
+#let bauen2(st, v, w, h, s, blatt: "") = median(laeufe2(st, v, w, h, s, blatt: blatt).map(r => float(r.bauen_ms)))
+#let zaehler2(st, v, w, h, s, feld, blatt: "") = int(laeufe2(st, v, w, h, s, blatt: blatt).first().at(feld))

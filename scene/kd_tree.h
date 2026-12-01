@@ -22,7 +22,7 @@
 //
 // Suche: Ein Knoten wird uebersprungen, wenn der Strahl seine Box nicht schneidet (Slab-Test) oder erst
 // hinter dem bisher naechsten Treffer erreicht. Sonst werden zuerst die beiden Teilbaeume durchsucht, der
-// auf der Seite des Strahlursprungs zuerst, und danach die Objekte des Knotens. Diese Liste hat bei einem
+// den der Strahl zuerst durchlaeuft zuerst, und danach die Objekte des Knotens. Diese Liste hat bei einem
 // inneren Knoten eine eigene Box, die nur die Objekte der Liste umschliesst (aabb_nodes im Geruest der
 // Vorlesung). Sie ist viel kleiner als die Box des Knotens, weil die Objekte der Liste wenige, aber oft grosse
 // Dreiecke sind, und spart ihre Tests fuer die meisten Strahlen.
@@ -39,7 +39,7 @@ public:
     struct Counters {
         uint64_t object_tests = 0;   // Schnitttests zwischen Strahl und Objekt
         uint64_t hits = 0;           // davon gefundene Schnittpunkte mit dem Objekt
-        uint64_t box_tests = 0;      // Slab-Tests, einer je besuchtem Knoten
+        uint64_t box_tests = 0;      // Slab-Tests: einer je besuchtem Knoten und einer je Liste eines inneren Knotens
     };
 
     // Kennzahlen des gebauten Baums
